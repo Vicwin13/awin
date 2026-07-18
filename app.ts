@@ -1,6 +1,7 @@
 import authRoutes from './routes/authRoutes.js';
 import connectDB from './config/db.js';
 import cors from 'cors';
+import customerRoutes from './routes/customerRoutes.js';
 import dotenv from 'dotenv';
 import env from './config/env.js';
 import express from 'express';
@@ -16,6 +17,7 @@ app.use(express.json()); // Parses incoming JSON requests
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/customers', customerRoutes);
 
 // Fallback Route
 app.get('/', (_req, res) => res.send('Awín API is running...'));

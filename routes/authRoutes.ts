@@ -1,4 +1,5 @@
-import { loginMerchant, registerMerchant } from '../controllers/authController.js';
+import { forgotPassword, resetPassword } from './../controllers/merchantController';
+import { loginMerchant, registerMerchant, verifyOTP } from '../controllers/authController.js';
 
 import { Router } from 'express';
 
@@ -6,5 +7,9 @@ const router = Router();
 
 router.post('/register', registerMerchant);
 router.post('/login', loginMerchant);
+router.post('/verify-otp', verifyOTP);
+router.post('/forgot-password', forgotPassword);
+router.patch('/reset-password/:token', resetPassword);
+
 
 export default router;
