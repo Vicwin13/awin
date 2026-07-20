@@ -5,6 +5,7 @@ import customerRoutes from './routes/customerRoutes.js';
 import dotenv from 'dotenv';
 import env from './config/env.js';
 import express from 'express';
+import transactionRoutes from './routes/transactionRoutes';
 
 dotenv.config();
 connectDB();
@@ -18,6 +19,7 @@ app.use(express.json()); // Parses incoming JSON requests
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/customers', customerRoutes);
+app.use('/api/transactions', transactionRoutes);
 
 // Fallback Route
 app.get('/', (_req, res) => res.send('Awín API is running...'));

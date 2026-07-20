@@ -9,16 +9,3 @@ declare module 'express-serve-static-core' {
   }
 }
 
-export interface IMerchant {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  email?: string;
-  phoneNumber: string;
-  password: string;
-  isVerified: boolean;
-  otpCode?: string;
-  otpExpires?: Date;
-  resetPasswordToken?: string;
-  resetPasswordExpires?: Date;
-}
