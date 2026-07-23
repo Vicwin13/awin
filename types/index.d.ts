@@ -1,5 +1,5 @@
-import type { ICustomer } from '../models/Customer.js';
-import type { IMerchant } from '../models/Merchant.js';
+import type { ICustomer } from '../models/Customer';
+import type { IMerchant } from '../models/Merchant';
 
 // Augment Express Request with our authenticated merchant field
 declare module 'express-serve-static-core' {

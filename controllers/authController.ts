@@ -1,9 +1,9 @@
 import { Request, Response } from 'express';
 
-import Merchant from '../models/Merchant.js';
-import env from '../config/env.js';
+import Merchant from '../models/Merchant';
+import env from '../config/env';
 import jwt from 'jsonwebtoken';
-import {sendWhatsAppOTP} from '../config/whatsappService.js';
+import {sendWhatsAppOTP} from '../config/whatsappService';
 
 const generateOTPCode = () : string => Math.floor(1000 + Math.random() * 9000).toString(); // Generates a 4-digit OTP
 

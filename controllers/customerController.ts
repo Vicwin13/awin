@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 
-import Customer from '../models/Customer.js';
-import {IMerchant} from '../models/Merchant.js';
-import Transaction from '../models/Transactions.js';
+import Customer from '../models/Customer';
+import {IMerchant} from '../models/Merchant';
+import Transaction from '../models/Transactions';
 
 interface AuthenticatedRequest extends Request {
   merchant?: IMerchant;

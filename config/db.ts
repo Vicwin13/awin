@@ -1,4 +1,4 @@
-import env from './env.js';
+import env from './env';
 import mongoose from 'mongoose';
 
 const connectDB = async (): Promise<void> => {

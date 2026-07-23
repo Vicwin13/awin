@@ -1,14 +1,17 @@
-import authRoutes from './routes/authRoutes.js';
-import connectDB from './config/db.js';
+import authRoutes from './routes/authRoutes';
+import connectDB from './config/db';
 import cors from 'cors';
-import customerRoutes from './routes/customerRoutes.js';
+import customerRoutes from './routes/customerRoutes';
 import dotenv from 'dotenv';
-import env from './config/env.js';
+import env from './config/env';
 import express from 'express';
+import notificationRoutes from './routes/notificationRoutes';
+import { startCronJobs } from './services/cronScheduler';
 import transactionRoutes from './routes/transactionRoutes';
 
 dotenv.config();
 connectDB();
+startCronJobs();
 
 const app = express();
 
@@ -19,6 +22,7 @@ app.use(express.json()); // Parses incoming JSON requests
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/customers', customerRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/transactions', transactionRoutes);
 
 // Fallback Route

@@ -1,7 +1,7 @@
-import { createCustomer, deleteCustomer, getAllCustomers, getCustomerTransactionHistory, updateCustomer } from '../controllers/customerController.js';
+import { createCustomer, deleteCustomer, getAllCustomers, getCustomerTransactionHistory, updateCustomer } from '../controllers/customerController';
 import express, { Router } from 'express';
 
-import { protect } from '../middleware/authMiddleware.js';
+import { protect } from '../middleware/authMiddleware';
 
 const router: Router = express.Router();
 

@@ -8,7 +8,7 @@ export interface ITransaction extends Document {
   itemDescription?: string; // e.g., "Bought 3 crates of eggs"
   notes?: string; // Optional notes for the transaction
   transactionDate: Date;
-  paymentDueDate: Date;
+  paymentDueDate?: Date; // Required only for credit sales; optional for repayments
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,7 +46,22 @@ const transactionSchema = new Schema<ITransaction>(
     },
     paymentDueDate: {
       type: Date,
-      required: [true, 'Payment due date is required'],
+      // Required only when the transaction is a credit sale
+      required: [
+        function (this: { type?: string }) {
+          return this.type === 'credit';
+        },
+        'Payment due date is required for credit sales',
+      ],
+      // Reject past dates (compared at midnight to ignore time-of-day noise)
+      validate: {
+        validator: function (v: Date) {
+          const startOfToday = new Date();
+          startOfToday.setHours(0, 0, 0, 0);
+          return v >= startOfToday;
+        },
+        message: 'Payment due date cannot be in the past',
+      },
     },
   },
   { timestamps: true }

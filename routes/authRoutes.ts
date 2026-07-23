@@ -1,5 +1,5 @@
-import { forgotPassword, resetPassword } from './../controllers/merchantController';
-import { loginMerchant, registerMerchant, verifyOTP } from '../controllers/authController.js';
+import { forgotPassword, resetPassword } from '../controllers/merchantController';
+import { loginMerchant, registerMerchant, verifyOTP } from '../controllers/authController';
 
 import { Router } from 'express';
 

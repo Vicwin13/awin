@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import Customer from '../models/Customer';
 import { IMerchant } from '../models/Merchant';
 import Transaction from '../models/Transactions';
+import { notifyPaymentReceived } from './transactionControllers';
 
 interface AuthenticatedRequest extends Request {
   merchant?: IMerchant;
@@ -21,9 +22,27 @@ export const createTransaction = async (req: AuthenticatedRequest, res: Response
             return;
         }
 
-        if(!customerId || !type || !amount || !paymentDueDate) {
-            res.status(400).json({ message: 'Missing required fields: customerId, type, amount, paymentDueDate' });
+        // Validate common required fields (paymentDueDate is NOT always required — see below)
+        if(!customerId || !type || !amount) {
+            res.status(400).json({ message: 'Missing required fields: customerId, type, amount' });
             return;
+        }
+
+        // paymentDueDate is required only for credit sales; repayments don't need one
+        if(type === 'credit' && !paymentDueDate) {
+            res.status(400).json({ message: 'Payment due date is required for credit sales' });
+            return;
+        }
+
+        // Block past due dates (credit sales only — compared at midnight to ignore time-of-day)
+        if(type === 'credit' && paymentDueDate) {
+            const startOfToday = new Date();
+            startOfToday.setHours(0, 0, 0, 0);
+
+            if(new Date(paymentDueDate) < startOfToday) {
+                res.status(400).json({ message: 'Payment due date cannot be in the past' });
+                return;
+            }
         }
 
         const customer = await Customer.findOne({ _id: customerId, merchantId: req.merchant._id });
@@ -39,7 +58,8 @@ export const createTransaction = async (req: AuthenticatedRequest, res: Response
             amount: Number(amount),
             itemDescription: itemDescription?.trim() || '',
             notes: notes?.trim() || '',
-            paymentDueDate,
+            // Store due date only when provided (credit sales); omit for repayments
+            ...(paymentDueDate ? { paymentDueDate } : {}),
         });
 
         const mathAdjustment = type === 'credit' ? Number(amount) : -Number(amount);
@@ -49,6 +69,16 @@ export const createTransaction = async (req: AuthenticatedRequest, res: Response
             { $inc: { totalDebtBalance: mathAdjustment } },
             { returnDocument: 'after' }
         );
+
+        // Fire a non-blocking "payment received" notification when a customer repays debt.
+        // notifyPaymentReceived swallows its own errors so this never breaks the request.
+        if (type === 'repayment' && customer && updatedCustomer) {
+            await notifyPaymentReceived(
+                req.merchant._id,
+                { _id: customer._id, name: customer.name },
+                { _id: transaction._id, amount: transaction.amount }
+            );
+        }
 
         res.status(201).json(transaction);
     } catch (error) {

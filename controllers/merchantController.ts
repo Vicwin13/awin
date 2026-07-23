@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 
-import Merchant from "../models/Merchant"
+import Merchant from '../models/Merchant';
 import crypto from 'crypto';
 import {sendResetEmail} from '../config/emailService';
 

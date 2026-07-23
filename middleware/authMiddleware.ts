@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 
-import Merchant from '../models/Merchant.js';
-import env from '../config/env.js';
+import Merchant from '../models/Merchant';
+import env from '../config/env';
 import jwt from 'jsonwebtoken';
 
 // @desc    Protect routes — verify JWT and attach merchant to req
