@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 
-import Merchant from '../models/Merchant';
+import Merchant from '../models/Merchant.js';
 import crypto from 'crypto';
-import env from '../config/env';
+import env from '../config/env.js';
 import jwt from 'jsonwebtoken';
-import { sendOTPEmail } from '../config/emailService';
+import { sendOTPEmail } from '../config/emailService.js';
 
 // Generates a cryptographically secure 6-digit OTP
 const generateOTPCode = (): string => crypto.randomInt(100000, 1000000).toString();

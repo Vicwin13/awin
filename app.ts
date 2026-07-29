@@ -1,13 +1,13 @@
-import authRoutes from './routes/authRoutes';
-import connectDB from './config/db';
+import authRoutes from './routes/authRoutes.js';
+import connectDB from './config/db.js';
 import cors from 'cors';
-import customerRoutes from './routes/customerRoutes';
+import customerRoutes from './routes/customerRoutes.js';
 import dotenv from 'dotenv';
-import env from './config/env';
+import env from './config/env.js';
 import express from 'express';
-import notificationRoutes from './routes/notificationRoutes';
-import { startCronJobs } from './services/cronScheduler';
-import transactionRoutes from './routes/transactionRoutes';
+import notificationRoutes from './routes/notificationRoutes.js';
+import { startCronJobs } from './services/cronScheduler.js';
+import transactionRoutes from './routes/transactionRoutes.js';
 
 dotenv.config();
 connectDB();

@@ -1,6 +1,7 @@
 {
   "name": "awin",
   "version": "1.0.0",
+  "type": "module",
   "description": "Awín API",
   "main": "dist/app.js",
   "scripts": {

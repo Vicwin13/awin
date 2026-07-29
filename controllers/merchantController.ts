@@ -1,8 +1,8 @@
 import {Request, Response} from 'express';
 
-import Merchant from '../models/Merchant';
+import Merchant from '../models/Merchant.js';
 import crypto from 'crypto';
-import {sendResetEmail} from '../config/emailService';
+import {sendResetEmail} from '../config/emailService.js';
 
 // @desc    Initiate forgot password sequence
 // @route   POST /api/auth/forgot-password

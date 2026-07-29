@@ -1,7 +1,6 @@
+import Customer from '../models/Customer.js';
+import Transaction from '../models/Transactions.js';
 import mongoose from 'mongoose';
-
-import Customer from '../models/Customer';
-import Transaction from '../models/Transactions';
 
 export interface WeeklySummary {
   merchantId: mongoose.Types.ObjectId | string;

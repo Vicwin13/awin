@@ -1,7 +1,7 @@
 import express, { Router } from 'express';
 
-import { createTransaction } from '../controllers/transactionController';
-import { protect } from '../middleware/authMiddleware';
+import { createTransaction } from '../controllers/transactionController.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router: Router = express.Router();
 

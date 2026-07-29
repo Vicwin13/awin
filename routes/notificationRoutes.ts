@@ -6,10 +6,10 @@ import {
   markAllNotificationsAsRead,
   markNotificationAsRead,
   scanDueAndOverdue,
-} from '../controllers/transactionControllers';
+} from '../controllers/transactionControllers.js';
 import express, { Router } from 'express';
 
-import { protect } from '../middleware/authMiddleware';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router: Router = express.Router();
 

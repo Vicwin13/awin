@@ -1,12 +1,12 @@
 import {
   buildWeeklySummaryMessage,
   computeMerchantWeeklySummary,
-} from './summaryService';
+} from './summaryService.js';
 
-import Customer from '../models/Customer';
-import InAppNotification from '../models/InAppNotification';
-import Merchant from '../models/Merchant';
-import Transaction from '../models/Transactions';
+import Customer from '../models/Customer.js';
+import InAppNotification from '../models/InAppNotification.js';
+import Merchant from '../models/Merchant.js';
+import Transaction from '../models/Transactions.js';
 import cron from 'node-cron';
 
 /**

@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 
-import Customer from '../models/Customer';
-import { IMerchant } from '../models/Merchant';
-import InAppNotification from '../models/InAppNotification';
-import Transaction from '../models/Transactions';
-import { computeMerchantWeeklySummary } from '../services/summaryService';
+import Customer from '../models/Customer.js';
+import { IMerchant } from '../models/Merchant.js';
+import InAppNotification from '../models/InAppNotification.js';
+import Transaction from '../models/Transactions.js';
+import { computeMerchantWeeklySummary } from '../services/summaryService.js';
 import mongoose from 'mongoose';
 
 interface AuthenticatedRequest extends Request {
