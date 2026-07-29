@@ -1,5 +1,18 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
+export interface WeeklySummaryMetadata {
+  totalCreditsGiven?: number;
+  creditsCount?: number;
+  totalPaymentsReceived?: number;
+  payingCustomersCount?: number;
+  paymentsCount?: number;
+  newCustomersCount?: number;
+  totalOverdueAmount?: number;
+  totalDebtBalance?: number;
+  weekStart?: Date;
+  weekEnd?: Date;
+}
+
 export interface IInAppNotification extends Document {
   merchantId: mongoose.Types.ObjectId;
   type: 'due_date_alert' | 'overdue_alert' | 'payment_received' | 'weekly_summary';
@@ -10,6 +23,7 @@ export interface IInAppNotification extends Document {
     customerId?: string;
     transactionId?: string;
     amount?: number;
+    summary?: WeeklySummaryMetadata;
   };
   createdAt: Date;
 }
@@ -44,6 +58,18 @@ const inAppNotificationSchema = new Schema<IInAppNotification>(
       customerId: { type: String },
       transactionId: { type: String },
       amount: { type: Number },
+      summary: {
+        totalCreditsGiven: { type: Number },
+        creditsCount: { type: Number },
+        totalPaymentsReceived: { type: Number },
+        payingCustomersCount: { type: Number },
+        paymentsCount: { type: Number },
+        newCustomersCount: { type: Number },
+        totalOverdueAmount: { type: Number },
+        totalDebtBalance: { type: Number },
+        weekStart: { type: Date },
+        weekEnd: { type: Date },
+      },
     },
   },
   { timestamps: true }

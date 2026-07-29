@@ -1,11 +1,13 @@
 import { Request, Response } from 'express';
 
 import Merchant from '../models/Merchant';
+import crypto from 'crypto';
 import env from '../config/env';
 import jwt from 'jsonwebtoken';
-import {sendWhatsAppOTP} from '../config/whatsappService';
+import { sendOTPEmail } from '../config/emailService';
 
-const generateOTPCode = () : string => Math.floor(1000 + Math.random() * 9000).toString(); // Generates a 4-digit OTP
+// Generates a cryptographically secure 6-digit OTP
+const generateOTPCode = (): string => crypto.randomInt(100000, 1000000).toString();
 
 // Helper: Generate JWT Token
 const generateToken = (id: string): string => {
@@ -15,7 +17,7 @@ const generateToken = (id: string): string => {
 
 // @desc    Register a new merchant
 // @route   POST /api/auth/register
-// @body    firstName, lastName, phoneNumber, password, confirmPassword
+// @body    firstName, lastName, email, phoneNumber, password, confirmPassword
 export const registerMerchant = async (req: Request, res: Response): Promise<void> => {
   try {
     const { firstName, lastName, email, phoneNumber, password, confirmPassword } = req.body;
@@ -40,18 +42,18 @@ export const registerMerchant = async (req: Request, res: Response): Promise<voi
     }
 
     const verificationOtp = generateOTPCode();
-    const otpExpiry = new Date(Date.now() + 5 * 60 * 1000); // OTP valid for 10 minutes
+    const otpExpiry = new Date(Date.now() + 5 * 60 * 1000); // OTP valid for 5 minutes
 
 
     const merchant = await Merchant.create({ firstName, lastName, email, phoneNumber, password, isVerified: false });
 
 
-    const whatsappResponse = await sendWhatsAppOTP(phoneNumber, verificationOtp);
+    const emailResponse = await sendOTPEmail(email, verificationOtp);
 
-    if (!whatsappResponse.success) {
+    if (!emailResponse.success) {
       res.status(502).json({
-        message: 'Account created, but WhatsApp OTP routing failed.',
-        error: whatsappResponse.error 
+        message: 'Account created, but email OTP routing failed.',
+        error: emailResponse.error 
       });
      return
     }
@@ -78,18 +80,22 @@ export const registerMerchant = async (req: Request, res: Response): Promise<voi
 };
 
 
-// @desc    Verify incoming WhatsApp OTP
+// @desc    Verify incoming email OTP
 // @route   POST /api/auth/verify-otp
 export const verifyOTP = async (req: Request, res: Response): Promise<any> => {
   try {
-    const { phoneNumber, otpCode } = req.body;
+    const { email, otpCode } = req.body;
 
-    const merchant = await Merchant.findOne({ phoneNumber });
+    if (!email || !otpCode) {
+      return res.status(400).json({ message: 'Email and OTP code are required' });
+    }
+
+    const merchant = await Merchant.findOne({ email: email.toLowerCase().trim() });
     if (!merchant) {
       return res.status(404).json({ message: 'Merchant record not found' });
     }
 
-    if (merchant.otpCode !== otpCode || !merchant.otpExpires || new Date() > merchant.otpExpires) {
+    if (merchant.otpCode !== String(otpCode) || !merchant.otpExpires || new Date() > merchant.otpExpires) {
       return res.status(400).json({ message: 'Invalid or expired OTP authentication code' });
     }
 

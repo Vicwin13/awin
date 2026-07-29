@@ -4,6 +4,7 @@ import Customer from '../models/Customer';
 import { IMerchant } from '../models/Merchant';
 import InAppNotification from '../models/InAppNotification';
 import Transaction from '../models/Transactions';
+import { computeMerchantWeeklySummary } from '../services/summaryService';
 import mongoose from 'mongoose';
 
 interface AuthenticatedRequest extends Request {
@@ -273,6 +274,31 @@ export const scanDueAndOverdue = async (
       status: 'success',
       data: { dueSoon: dueSoonTxns.length, overdue: overdueTxns.length },
     });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Server error';
+    res.status(500).json({ message });
+  }
+};
+
+// @desc    Get the logged-in merchant's weekly summary (rolling last 7 days, on demand)
+// @route   GET /api/notifications/weekly-summary
+// @access  Private
+export const getWeeklySummary = async (
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> => {
+  try {
+    if (!req.merchant) {
+      res.status(401).json({ message: 'Not authorized' });
+      return;
+    }
+
+    const now = new Date();
+    const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+    const summary = await computeMerchantWeeklySummary(req.merchant._id, weekStart, now);
+
+    res.status(200).json({ status: 'success', data: summary });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Server error';
     res.status(500).json({ message });

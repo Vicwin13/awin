@@ -1,3 +1,8 @@
+import {
+  buildWeeklySummaryMessage,
+  computeMerchantWeeklySummary,
+} from './summaryService';
+
 import Customer from '../models/Customer';
 import InAppNotification from '../models/InAppNotification';
 import Merchant from '../models/Merchant';
@@ -50,9 +55,10 @@ const runOverdueScan = async (): Promise<void> => {
 };
 
 /**
- * Weekly summary job (every Monday 07:00 WAT): for each merchant, tallies the
- * credits and repayments recorded in the last 7 days and posts one
- * 'weekly_summary' notification.
+ * Weekly summary job (every Monday 07:00 WAT): for each merchant, computes the
+ * full weekly summary (credits, payments, new customers, overdue, total debt)
+ * for the last 7 days and posts one 'weekly_summary' notification carrying the
+ * structured metrics in `metadata.summary`.
  */
 const runWeeklySummary = async (): Promise<void> => {
   console.log('[cron] Generating weekly merchant summaries...');
@@ -65,27 +71,34 @@ const runWeeklySummary = async (): Promise<void> => {
     for (const merchant of merchants) {
       const merchantId = merchant._id;
 
-      const weekTxns = await Transaction.find({
-        merchantId,
-        transactionDate: { $gte: sevenDaysAgo, $lte: now },
-      });
+      const summary = await computeMerchantWeeklySummary(merchantId, sevenDaysAgo, now);
 
       // Nothing happened this week → don't spam the merchant
-      if (weekTxns.length === 0) continue;
-
-      const credits = weekTxns.filter((t) => t.type === 'credit');
-      const repayments = weekTxns.filter((t) => t.type === 'repayment');
-
-      const totalCredited = credits.reduce((sum, t) => sum + Number(t.amount), 0);
-      const totalRepaid = repayments.reduce((sum, t) => sum + Number(t.amount), 0);
+      const hadActivity =
+        summary.creditsCount > 0 ||
+        summary.paymentsCount > 0 ||
+        summary.newCustomersCount > 0;
+      if (!hadActivity) continue;
 
       await InAppNotification.create({
         merchantId,
         type: 'weekly_summary',
         title: 'Your Weekly Summary',
-        message: `Last week: ${credits.length} credit sale(s) totalling ₦${totalCredited.toLocaleString(
-          'en-NG'
-        )} and ${repayments.length} repayment(s) totalling ₦${totalRepaid.toLocaleString('en-NG')}.`,
+        message: buildWeeklySummaryMessage(summary),
+        metadata: {
+          summary: {
+            totalCreditsGiven: summary.totalCreditsGiven,
+            creditsCount: summary.creditsCount,
+            totalPaymentsReceived: summary.totalPaymentsReceived,
+            payingCustomersCount: summary.payingCustomersCount,
+            paymentsCount: summary.paymentsCount,
+            newCustomersCount: summary.newCustomersCount,
+            totalOverdueAmount: summary.totalOverdueAmount,
+            totalDebtBalance: summary.totalDebtBalance,
+            weekStart: summary.weekStart,
+            weekEnd: summary.weekEnd,
+          },
+        },
       });
     }
   } catch (error) {
