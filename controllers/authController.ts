@@ -64,7 +64,7 @@ export const registerMerchant = async (req: Request, res: Response): Promise<voi
 
     res.status(201).json({
       status: 'success',
-      token: generateToken(merchant._id.toString()),
+      message: 'Account created. Please check your email for the OTP code to verify your account.',
       data: {
         id: merchant._id,
         firstName: merchant.firstName,
@@ -122,7 +122,7 @@ export const verifyOTP = async (req: Request, res: Response): Promise<any> => {
 // @desc    Auth merchant & get token
 // @route   POST /api/auth/login
 // @body    phoneNumber, password
-export const loginMerchant = async (req: Request, res: Response): Promise<void> => {
+export const loginMerchant = async (req: Request, res: Response): Promise<any> => {
   try {
     const { phoneNumber, password } = req.body;
 
@@ -133,7 +133,17 @@ export const loginMerchant = async (req: Request, res: Response): Promise<void> 
 
     const merchant = await Merchant.findOne({ phoneNumber });
 
-    if (merchant && (await merchant.matchPassword(password))) {
+    if (!merchant) {
+      return res.status(404).json({ message: 'Merchant not found' });
+    }
+
+    if (!merchant.isVerified) {
+      return res.status(403).json({ 
+        message: 'Please verify your email first. Check your inbox for the OTP code.' 
+      });
+    }
+
+    if (await merchant.matchPassword(password)) {
       res.status(200).json({
         status: 'success',
         token: generateToken(merchant._id.toString()),

@@ -2,6 +2,7 @@ import {Request, Response} from 'express';
 
 import Merchant from '../models/Merchant.js';
 import crypto from 'crypto';
+import env from '../config/env.js';
 import {sendResetEmail} from '../config/emailService.js';
 
 // @desc    Initiate forgot password sequence
@@ -26,7 +27,13 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
         merchant.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
         await merchant.save();
 
-        const resetUrl = `http://localhost:3000/reset-password/${resetToken}`;
+        // Generate reset URL pointing to the frontend app (not the API server),
+        // which serves the "new password" form and then calls this API.
+        // Strip any trailing slash from FRONTEND_URL to avoid a double slash.
+        const base = env.FRONTEND_URL.replace(/\/+$/, '');
+        // Use a query param (not a path segment) so it matches the frontend's
+        // existing /reset-password page, which reads the token from the URL.
+        const resetUrl = `${base}/reset-password?token=${resetToken}`;
 
         const emailResponse = await sendResetEmail(email, resetUrl);
         if(!emailResponse.success){
@@ -40,26 +47,45 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
     }
 };
 
+// Helper: look up a merchant by a raw reset token (hashes it the same way it was stored)
+const findMerchantByResetToken = async (token: string) => {
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    return Merchant.findOne({
+        resetPasswordToken: hashedToken,
+        resetPasswordExpires: {$gt: new Date()}
+    });
+};
+
+// @desc    Verify a reset token is still valid (called by the frontend before showing the form)
+// @route   GET /api/auth/reset-password/:token
+export const verifyResetToken = async (req: Request, res: Response): Promise<void> => {
+    try{
+        const merchant = await findMerchantByResetToken(String(req.params.token));
+        if(!merchant){
+            res.status(400).json({message: 'Invalid or expired password reset token'});
+            return;
+        }
+        res.status(200).json({status: "success", message: 'Token is valid'});
+    } catch(error:any){
+        res.status(500).json({message: 'Internal server error', error: error.message});
+    }
+};
+
 // @desc    Submit new password using token
 // @route   PATCH /api/auth/reset-password/:token
 export const resetPassword = async (req: Request, res: Response): Promise<void> => {
     try{
         const {token} = req.params;
-        const {email, newPassword, confirmPassword} = req.body;
-        if(!email || !newPassword || newPassword !== confirmPassword){
-            res.status(400).json({message: 'Email, new password and confirmation are required and must match'});
+        const {newPassword, confirmPassword} = req.body;
+        if(!newPassword || newPassword !== confirmPassword){
+            res.status(400).json({message: 'New password and confirmation are required and must match'});
             return;
         }
-          const hashedToken = crypto.createHash('sha256').update(token.toString()).digest('hex');
 
-          const merchant = await Merchant.findOne({
-            email,
-            resetPasswordToken: hashedToken,
-            resetPasswordExpires: {$gt: new Date()}
-          });
+          const merchant = await findMerchantByResetToken(String(token));
           if(!merchant){
             res.status(400).json({message: 'Invalid or expired password reset token'});
-            return
+            return;
           }
 
             merchant.password = newPassword;
@@ -68,9 +94,7 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
             await merchant.save();
 
             res.status(200).json({status: "success", message: 'Password has been reset successfully'});
-    } catch(error:any){{
-        res.status(500).json({message: 'Internal server error'});
-        
-    }
+    } catch(error:any){
+        res.status(500).json({message: 'Internal server error', error: error.message});
     }
 };

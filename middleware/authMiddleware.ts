@@ -24,6 +24,12 @@ export const protect = async (req: Request, res: Response, next: NextFunction): 
         return;
       }
 
+      // Block access until the merchant has verified their email via OTP
+      if (!req.merchant.isVerified) {
+        res.status(403).json({ message: 'Please verify your email first. Check your inbox for the OTP code.' });
+        return;
+      }
+
       next();
     } catch {
       res.status(401).json({ message: 'Not authorized, token failed' });
