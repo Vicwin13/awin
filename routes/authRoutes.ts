@@ -9,8 +9,7 @@ router.post('/register', registerMerchant);
 router.post('/login', loginMerchant);
 router.post('/verify-otp', verifyOTP);
 router.post('/forgot-password', forgotPassword);
-router.get('/reset-password/:token', verifyResetToken);
-router.patch('/reset-password/:token', resetPassword);
-
+router.get('/reset-password', verifyResetToken);
+router.patch('/reset-password', resetPassword);
 
 export default router;

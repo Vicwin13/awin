@@ -57,10 +57,10 @@ const findMerchantByResetToken = async (token: string) => {
 };
 
 // @desc    Verify a reset token is still valid (called by the frontend before showing the form)
-// @route   GET /api/auth/reset-password/:token
+// @route   GET /api/auth/reset-password?token=xyz123
 export const verifyResetToken = async (req: Request, res: Response): Promise<void> => {
     try{
-        const merchant = await findMerchantByResetToken(String(req.params.token));
+        const merchant = await findMerchantByResetToken(String(req.query.token));
         if(!merchant){
             res.status(400).json({message: 'Invalid or expired password reset token'});
             return;
@@ -72,10 +72,10 @@ export const verifyResetToken = async (req: Request, res: Response): Promise<voi
 };
 
 // @desc    Submit new password using token
-// @route   PATCH /api/auth/reset-password/:token
+// @route   PATCH /api/auth/reset-password?token=xyz123
 export const resetPassword = async (req: Request, res: Response): Promise<void> => {
     try{
-        const {token} = req.params;
+        const {token} = req.query;
         const {newPassword, confirmPassword} = req.body;
         if(!newPassword || newPassword !== confirmPassword){
             res.status(400).json({message: 'New password and confirmation are required and must match'});
